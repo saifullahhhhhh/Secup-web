@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Secup — Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0d1117;
+      --surface:  #161b22;
+      --surface2: #1c2330;
+      --border:   #30363d;
+      --accent:   #1A56DB;
+      --green:    #057A55;
+      --yellow:   #C27803;
+      --red:      #E02424;
+      --text:     #e6edf3;
+      --muted:    #8b949e;
+    }
+
+    body {
+      background: var(--bg);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 220px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 0;
+      flex-shrink: 0;
+    }
+
+    .sidebar-brand {
+      padding: 0 20px 24px;
+      border-bottom: 1px solid var(--border);
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .sidebar-brand span { color: var(--accent); }
+
+    .nav { padding: 16px 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--muted);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-item:hover { background: var(--surface2); color: var(--text); }
+    .nav-item.active { background: rgba(26,86,219,0.15); color: var(--accent); }
+    .nav-icon { font-size: 16px; }
+
+    .sidebar-user {
+      margin: 0 12px;
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 600; color: #fff; flex-shrink: 0;
+    }
+    .user-info { flex: 1; overflow: hidden; }
+    .user-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-role { font-size: 11px; color: var(--muted); }
+    .logout-btn {
+      font-size: 12px; color: var(--muted);
+      text-decoration: none;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      transition: color 0.15s;
+    }
+    .logout-btn:hover { color: var(--red); border-color: var(--red); }
+
+    /* Main */
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    .topbar {
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .page-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 600; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .status-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(5,122,85,0.12);
+      border: 1px solid rgba(5,122,85,0.3);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 12px; color: #34d399;
+    }
+    .dot-green { width: 7px; height: 7px; border-radius: 50%; background: #34d399; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    .time { font-size: 13px; color: var(--muted); }
+
+    .content { padding: 24px 28px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
+
+    /* Metric cards */
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .metric-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .metric-value { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 700; }
+    .metric-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .metric-card.green .metric-value { color: #34d399; }
+    .metric-card.yellow .metric-value { color: #fbbf24; }
+    .metric-card.red .metric-value { color: #f87171; }
+    .metric-card.blue .metric-value { color: #60a5fa; }
+
+    /* Main grid */
+    .main-grid { display: grid; grid-template-columns: 1fr 300px; gap: 16px; }
+
+    /* Camera feed */
+    .camera-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; font-weight: 500;
+    }
+    .card-header .badge {
+      font-size: 11px; padding: 3px 10px; border-radius: 20px;
+      background: rgba(224,36,36,0.15); color: #f87171;
+      border: 1px solid rgba(224,36,36,0.3);
+    }
+    .camera-feed {
+      background: #000;
+      height: 240px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 48px;
+      position: relative;
+    }
+    .camera-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 50%);
+      display: flex; align-items: flex-end; padding: 14px 16px;
+    }
+    .camera-info { font-size: 12px; color: rgba(255,255,255,0.7); }
+    .camera-info strong { color: #fff; display: block; font-size: 13px; margin-bottom: 2px; }
+
+    /* Lane status */
+    .lanes-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .lanes { padding: 14px 18px; display: flex; flex-direction: column; gap: 14px; }
+    .lane { display: flex; flex-direction: column; gap: 6px; }
+    .lane-header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+    .lane-name { font-weight: 500; }
+    .lane-count { font-size: 12px; color: var(--muted); }
+    .lane-bar-bg {
+      height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden;
+    }
+    .lane-bar { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+    .lane-signal {
+      font-size: 11px; padding: 2px 8px; border-radius: 20px;
+      display: inline-block; margin-top: 2px;
+    }
+    .sig-green { background: rgba(5,122,85,0.15); color: #34d399; border: 1px solid rgba(5,122,85,0.3); }
+    .sig-yellow { background: rgba(194,120,3,0.15); color: #fbbf24; border: 1px solid rgba(194,120,3,0.3); }
+    .sig-red { background: rgba(224,36,36,0.15); color: #f87171; border: 1px solid rgba(224,36,36,0.3); }
+
+    /* Alerts */
+    .alerts-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .alerts { padding: 0; }
+    .alert-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .alert-item:last-child { border-bottom: none; }
+    .alert-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+    .alert-text { flex: 1; color: var(--text); line-height: 1.5; }
+    .alert-time { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-brand">Se<span>cup</span></div>
+    <nav class="nav">
+      <a class="nav-item active" href="/dashboard"><span class="nav-icon">📊</span> Dashboard</a>
+      <a class="nav-item" href="#"><span class="nav-icon">🗺️</span> Traffic Heatmap</a>
+      <a class="nav-item" href="#"><span class="nav-icon">🤖</span> AI Analysis</a>
+      <a class="nav-item" href="#"><span class="nav-icon">🚨</span> Emergency Mode</a>
+      <a class="nav-item" href="#"><span class="nav-icon">📈</span> Analytics</a>
+      <a class="nav-item" href="#"><span class="nav-icon">👥</span> User Management</a>
+      <a class="nav-item" href="#"><span class="nav-icon">ℹ️</span> About</a>
+    </nav>
+    <div class="sidebar-user">
+      <div class="avatar">{{ username[0].upper() }}</div>
+      <div class="user-info">
+        <div class="user-name">{{ username }}</div>
+        <div class="user-role">{{ role }}</div>
+      </div>
+      <a href="/logout" class="logout-btn">↩</a>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">Live Dashboard</div>
+      <div class="topbar-right">
+        <div class="status-pill"><div class="dot-green"></div> All Systems Online</div>
+        <div class="time" id="clock"></div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- Metric cards -->
+      <div class="metrics">
+        <div class="metric-card blue">
+          <div class="metric-label">Total vehicles today</div>
+          <div class="metric-value">4,821</div>
+          <div class="metric-sub">↑ 12% vs yesterday</div>
+        </div>
+        <div class="metric-card green">
+          <div class="metric-label">Avg wait time</div>
+          <div class="metric-value">38s</div>
+          <div class="metric-sub">↓ 22% improvement</div>
+        </div>
+        <div class="metric-card yellow">
+          <div class="metric-label">Active intersections</div>
+          <div class="metric-value">12</div>
+          <div class="metric-sub">2 in alert mode</div>
+        </div>
+        <div class="metric-card red">
+          <div class="metric-label">Emergency events</div>
+          <div class="metric-value">3</div>
+          <div class="metric-sub">Last: 14 min ago</div>
+        </div>
+      </div>
+
+      <!-- Camera + Lanes -->
+      <div class="main-grid">
+
+        <div class="camera-card">
+          <div class="card-header">
+            <span>📹 Live Feed — Intersection A1 (Faisal Chowk)</span>
+            <span class="badge">● REC</span>
+          </div>
+          <div class="camera-feed">
+            🚦
+            <div class="camera-overlay">
+              <div class="camera-info">
+                <strong>CAM-01 · Faisal Chowk, Islamabad</strong>
+                YOLOv8 Active · 847 frames/min · 12 vehicles detected
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lanes-card">
+          <div class="card-header"><span>Lane Density</span></div>
+          <div class="lanes">
+
+            <div class="lane">
+              <div class="lane-header">
+                <span class="lane-name">Lane 1 — North</span>
+                <span class="lane-count">34 vehicles</span>
+              </div>
+              <div class="lane-bar-bg"><div class="lane-bar" style="width:85%;background:#E02424;"></div></div>
+              <span class="lane-signal sig-red">🔴 High congestion</span>
+            </div>
+
+            <div class="lane">
+              <div class="lane-header">
+                <span class="lane-name">Lane 2 — South</span>
+                <span class="lane-count">18 vehicles</span>
+              </div>
+              <div class="lane-bar-bg"><div class="lane-bar" style="width:45%;background:#C27803;"></div></div>
+              <span class="lane-signal sig-yellow">🟡 Moderate</span>
+            </div>
+
+            <div class="lane">
+              <div class="lane-header">
+                <span class="lane-name">Lane 3 — East</span>
+                <span class="lane-count">7 vehicles</span>
+              </div>
+              <div class="lane-bar-bg"><div class="lane-bar" style="width:18%;background:#057A55;"></div></div>
+              <span class="lane-signal sig-green">🟢 Clear</span>
+            </div>
+
+            <div class="lane">
+              <div class="lane-header">
+                <span class="lane-name">Lane 4 — West</span>
+                <span class="lane-count">22 vehicles</span>
+              </div>
+              <div class="lane-bar-bg"><div class="lane-bar" style="width:55%;background:#C27803;"></div></div>
+              <span class="lane-signal sig-yellow">🟡 Moderate</span>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Alerts -->
+      <div class="alerts-card">
+        <div class="card-header"><span>Recent Alerts</span></div>
+        <div class="alerts">
+          <div class="alert-item">
+            <div class="alert-dot" style="background:#f87171;"></div>
+            <div class="alert-text">Emergency vehicle detected on Lane 1 — signal overridden automatically</div>
+            <div class="alert-time">14 min ago</div>
+          </div>
+          <div class="alert-item">
+            <div class="alert-dot" style="background:#fbbf24;"></div>
+            <div class="alert-text">Lane 1 congestion exceeded threshold (85%) — green time extended by 15s</div>
+            <div class="alert-time">31 min ago</div>
+          </div>
+          <div class="alert-item">
+            <div class="alert-dot" style="background:#34d399;"></div>
+            <div class="alert-text">System startup complete — all 12 intersections connected and active</div>
+            <div class="alert-time">2 hrs ago</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent = now.toLocaleTimeString('en-PK', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+
+</body>
+</html>

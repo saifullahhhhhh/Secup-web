@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Secup — Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d1117;
+      --surface:   #161b22;
+      --surface2:  #1c2330;
+      --border:    #30363d;
+      --accent:    #1A56DB;
+      --accent-h:  #1648c0;
+      --green:     #057A55;
+      --red:       #E02424;
+      --text:      #e6edf3;
+      --muted:     #8b949e;
+    }
+
+    body {
+      background: var(--bg);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* animated grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(26,86,219,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(26,86,219,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    .page {
+      display: flex;
+      width: 860px;
+      min-height: 520px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      position: relative;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Left panel */
+    .left {
+      flex: 1;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 40px;
+      border-right: 1px solid var(--border);
+      gap: 28px;
+    }
+
+    .brand { text-align: center; }
+    .brand-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -1px;
+    }
+    .brand-name span { color: var(--accent); }
+    .tagline {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    .officer-icon {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 52px;
+    }
+
+    .left-caption {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 200px;
+    }
+
+    /* status dots */
+    .status-row {
+      display: flex;
+      gap: 16px;
+    }
+    .status-dot {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Right panel — form */
+    .right {
+      width: 380px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 48px 40px;
+      gap: 28px;
+    }
+
+    .form-heading { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 600; }
+    .form-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+    .form-group label { font-size: 13px; color: var(--muted); font-weight: 500; }
+
+    .form-group input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus { border-color: var(--accent); }
+    .form-group input::placeholder { color: var(--muted); }
+
+    .error-box {
+      background: rgba(224,36,36,0.1);
+      border: 1px solid rgba(224,36,36,0.3);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #f87171;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-login {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px;
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      letter-spacing: 0.02em;
+    }
+    .btn-login:hover { background: var(--accent-h); }
+    .btn-login:active { transform: scale(0.98); }
+
+    .form-footer {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .hint-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .hint-box strong { color: var(--text); font-weight: 500; }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- Left branding panel -->
+    <div class="left">
+      <div class="brand">
+        <div class="brand-name">Se<span>cup</span></div>
+        <div class="tagline">Smart Traffic Congestion Management</div>
+      </div>
+
+      <div class="officer-icon">👮</div>
+
+      <div class="left-caption">
+        Authorized personnel only.<br>
+        Intelligence at every intersection.
+      </div>
+
+      <div class="status-row">
+        <div class="status-dot"><div class="dot"></div> System Online</div>
+      </div>
+    </div>
+
+    <!-- Right form panel -->
+    <div class="right">
+      <div>
+        <div class="form-heading">Welcome back</div>
+        <div class="form-sub">Sign in to your Secup account</div>
+      </div>
+
+      {% if error %}
+      <div class="error-box">⚠ {{ error }}</div>
+      {% endif %}
+
+      <form method="POST" style="display:flex; flex-direction:column; gap:18px;">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" name="username" placeholder="Enter your username" required autofocus />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="Enter your password" required />
+        </div>
+        <button type="submit" class="btn-login">Login →</button>
+      </form>
+
+      <div class="hint-box">
+        <strong>Demo credentials</strong><br>
+        Admin: <strong>admin</strong> / <strong>admin123</strong><br>
+        Officer: <strong>officer1</strong> / <strong>officer123</strong>
+      </div>
+
+      <div class="form-footer">Secup v1.0 &nbsp;·&nbsp; STCMS Project 2024</div>
+    </div>
+
+  </div>
+</body>
+</html>
